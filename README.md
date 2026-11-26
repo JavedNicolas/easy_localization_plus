@@ -642,7 +642,7 @@ If you are not using the default translations folder path (assets/translations) 
 
 [Easy Localization] logger based on [Easy Logger]
 
-You can customize logger for you project
+You can customize logger for you project. The classes of the snippets below (`LevelMessages`, `EasyLogPrinter`) come from [easy_logger](https://pub.dev/packages/easy_logger): add it to your dependencies and import `package:easy_logger/easy_logger.dart`.
 
 ### Show only lost keys message
 
@@ -667,9 +667,9 @@ For catching logger messages you need override default printer function.
 ```dart
 EasyLogPrinter customLogPrinter = (
   Object object, {
-  String name,
-  StackTrace stackTrace,
-  LevelMessages level,
+  String? name,
+  StackTrace? stackTrace,
+  LevelMessages? level,
 }) {
   ///Your function
   print('$name: ${object.toString()}');
