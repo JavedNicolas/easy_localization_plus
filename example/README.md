@@ -21,4 +21,4 @@ dart run easy_localization_plus:generate -S resources/langs -s en-US.json -f key
 dart run easy_localization_plus:generate -S resources/langs
 ```
 
-The second command writes `lib/generated/codegen_loader.g.dart`. To load the translations from it instead of the JSON files, pass `assetLoader: CodegenLoader()` to `EasyLocalization` in `lib/main.dart`.
+The second command writes `lib/generated/codegen_loader.g.dart`. To load the translations from it instead of the JSON files, import `generated/codegen_loader.g.dart` in `lib/main.dart` and pass `assetLoader: CodegenLoader()` to `EasyLocalization`.
