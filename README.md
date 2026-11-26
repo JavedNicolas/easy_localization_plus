@@ -684,14 +684,6 @@ Read more about [Easy Logger](https://github.com/JavedNicolas/easy_localization_
 Locale('en', 'US').toStringWithSeparator(separator: '|') // en|US
 ```
 
-
-<p align="center">
-    <a href="https://gitpod.io/#https://github.com/JavedNicolas/easy_localization_plus" target="_blank">
-        <img src="https://gitpod.io/button/open-in-gitpod.svg" width=200 />
-    </a>
-</p>
-
-
 ## Screenshots
 
 | Arabic RTL                                                                                                                  | English LTR                                                                                                                   | Error widget                                                                                                                     |
