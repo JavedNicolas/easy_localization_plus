@@ -21,9 +21,13 @@ void main() {
         startLocale: const Locale('en', 'US'),
         child: MyApp(),
       ));
-      // Lets the translation files load from the assets.
-      await Future<void>.delayed(const Duration(milliseconds: 500));
     });
+    // Waits for the translation files to load from the assets.
+    for (var i = 0; i < 100 && find.text('Hello').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
 
     expect(find.text('Hello'), findsOneWidget);
