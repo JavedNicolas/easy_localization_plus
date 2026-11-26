@@ -699,9 +699,9 @@ Locale('en', 'US').toStringWithSeparator(separator: '|') // en|US
 
 ## Screenshots
 
-| Arabic RTL                                                                                                                  | English LTR                                                                                                                   | Error widget                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| ![Arabic RTL](https://raw.githubusercontent.com/JavedNicolas/easy_localization_plus/develop/screenshots/Screenshot_ar.png "Arabic RTL") | ![English LTR](https://raw.githubusercontent.com/JavedNicolas/easy_localization_plus/develop/screenshots/Screenshot_en.png "English LTR") | ![Error widget](https://raw.githubusercontent.com/JavedNicolas/easy_localization_plus/develop/screenshots/Screenshot_err.png "Error widget") |
+| Arabic RTL | English LTR |
+| ---------- | ----------- |
+| ![Arabic RTL](https://raw.githubusercontent.com/JavedNicolas/easy_localization_plus/develop/screenshots/Screenshot_ar.png "Arabic RTL") | ![English LTR](https://raw.githubusercontent.com/JavedNicolas/easy_localization_plus/develop/screenshots/Screenshot_en.png "English LTR") |
 
 ## Contributors thanks
 
