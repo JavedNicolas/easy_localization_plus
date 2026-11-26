@@ -1,9 +1,7 @@
 name: easy_localization_plus
 description: Maintained fork of easy_localization. Easy and fast internationalization and localization for your Flutter apps.
-# author: AISSAT abdelwahab <mr.aissat@gmail.com>
-homepage: https://github.com/JavedNicolas/easy_localization_plus
+repository: https://github.com/JavedNicolas/easy_localization_plus
 issue_tracker: https://github.com/JavedNicolas/easy_localization_plus/issues
-# publish_to: none
 
 version: 3.1.0
 
