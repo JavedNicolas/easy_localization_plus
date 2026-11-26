@@ -30,7 +30,6 @@ class LanguageView extends StatelessWidget {
                 'Choose language',
                 style: TextStyle(
                   color: Colors.blue,
-                  fontFamily: 'Montserrat',
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),

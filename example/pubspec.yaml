@@ -1,5 +1,5 @@
 name: example
-description: A new Flutter project.
+description: Example app of easy_localization_plus.
 publish_to: none
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
@@ -14,7 +14,7 @@ publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.12.0-0 <4.0.0"
+  sdk: '>=2.17.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -25,7 +25,6 @@ dependencies:
   cupertino_icons: ^1.0.2
   easy_localization_plus:
     path: ../
-  font_awesome_flutter: 9.0.0-nullsafety
 
 dev_dependencies:
   flutter_test:
@@ -57,10 +56,6 @@ flutter:
   # "family" key with the font family name, and a "fonts" key with a
   # list giving the asset and other descriptors for the font. For
   # example:
-  fonts:
-    - family:  MyFlutterApp
-      fonts:
-        - asset: resources/fonts/MyFlutterApp.ttf
   # fonts:
   #   - family: Schyler
   #     fonts:

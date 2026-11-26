@@ -1,6 +1,5 @@
 import 'package:easy_localization_plus/easy_localization_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'generated/locale_keys.g.dart';
 import 'lang_view.dart';
@@ -104,7 +103,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   color: Colors.grey.shade600,
                   fontSize: 19,
                   fontWeight: FontWeight.bold),
-            ).tr(args: ['aissat'], gender: _gender ? 'female' : 'male'),
+            ).tr(args: ['Jane'], gender: _gender ? 'female' : 'male'),
             Text(
               tr(LocaleKeys.gender, gender: _gender ? 'female' : 'male'),
               style: TextStyle(
@@ -115,15 +114,15 @@ class _MyHomePageState extends State<MyHomePage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                FaIcon(FontAwesomeIcons.male),
+                Icon(Icons.male),
                 Switch(value: _gender, onChanged: switchGender),
-                FaIcon(FontAwesomeIcons.female),
+                Icon(Icons.female),
               ],
             ),
             Spacer(
               flex: 1,
             ),
-            Text(LocaleKeys.msg).tr(args: ['aissat', 'Flutter']),
+            Text(LocaleKeys.msg).tr(args: ['Jane', 'Flutter']),
             Text(LocaleKeys.msg_named)
                 .tr(namedArgs: {'lang': 'Dart'}, args: ['Easy localization']),
             Text(LocaleKeys.clicked).plural(counter),
