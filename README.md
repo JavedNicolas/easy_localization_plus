@@ -679,7 +679,7 @@ EasyLogPrinter customLogPrinter = (
 EasyLocalization.logger.printer = customLogPrinter;
 ```
 
-Read more about [Easy Logger](https://github.com/JavedNicolas/easy_localization_plus/blob/develop/packages/easy_logger/README.md)
+Read more about [Easy Logger](https://pub.dev/packages/easy_logger)
 
 ## ➕ Extensions helpers
 
