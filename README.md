@@ -460,7 +460,7 @@ Reset locale to device locale
 Example:
 
 ```dart
-RaisedButton(
+ElevatedButton(
   onPressed: (){
     context.resetLocale();
   },
@@ -485,7 +485,7 @@ Clears a saved locale from device storage
 Example:
 
 ```dart
-RaisedButton(
+ElevatedButton(
   onPressed: (){
     context.deleteSaveLocale();
   },
