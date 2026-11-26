@@ -8,24 +8,25 @@ First release of `easy_localization_plus`, a maintained fork of `easy_localizati
 
 - The package is renamed: imports become `package:easy_localization_plus/easy_localization_plus.dart`, and the commands `easy_localization_plus:generate` and `easy_localization_plus:audit`.
 - `easy_localization_loader` does not work with `easy_localization_plus`: only JSON files are supported. For other formats, write your own class extending `AssetLoader`.
-- With `saveLocale: false`, a locale saved in SharedPreferences no longer overrides `startLocale` (#430).
+- With `saveLocale: false`, a locale saved in SharedPreferences no longer overrides `startLocale` (aissat/easy_localization#430).
 - Links inside a linked message (`@:key`) are resolved, where they used to stay visible. Circular links are not resolved and log a warning.
 - A key going through a text (`title.foo`) returns the key, where it used to return the text of `title`.
 - A translation value starting with `:/` is read as a linked file.
+- `audit` exits with code 1 when keys are missing or misused, where it always exited with 0. Keys built with variables are only listed with `--show-warnings` (`-w`).
 - Dart 2.17 or later is required.
 
 #### Added
 
-- Linked files: split the translations of a locale into several files with `":/file.json"` values.
-- The `audit` command lists the keys used in the code that are missing from a translation file, or misused: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys. It exits with code 1 when it finds one.
+- Linked files: split the translations of a locale into several files with `":/file.json"` values. `RootBundleAssetLoader` reads them; `generate` does not resolve them yet.
+- `audit` reports misused keys apart from missing ones: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys. It also handles plural and gender keys, ignores commented code, reads linked files, and matches the members of the keys class with the names the generator gives them.
 - The `--class-name` (`-c`) option of `generate` and `audit`, to choose the name of the generated keys class (`LocaleKeys` by default).
-- `RootBundleAssetLoader` takes an optional `fileLoader` and `linkedFileResolver`, and `FileLoader` is exported to pass your own.
+- `RootBundleAssetLoader` takes an optional `fileLoader` and `linkedFileResolver`, and has the factories `fromRootBundle()` and `fromIOFile()` (reads from the disk). `FileLoader`, `RootBundleFileLoader`, `LinkedFileResolver` and `JsonLinkedFileResolver` are exported.
 - The warning logged when a key gives no text says why: the key holds plural or gender forms, leads to nested keys, or is a text used with `plural()` or a gender.
 
 #### Fixed
 
 - `tr()` no longer crashes when a key leads to nested keys (plural or gender forms, an object): the key is displayed and a warning says why.
-- Two links sharing a prefix (`@:a @:a.b`): the second one was not resolved.
+- Two links sharing a prefix (`@:a @:a.b`): the second one was replaced with the text of `a` followed by `.b`.
 - A crash when `@.capitalize:` links to an empty message.
 
 ### [3.0.8]
