@@ -529,7 +529,7 @@ Code generation supports only json files, for more information run in terminal `
 Steps:
 
 1. Open your terminal in the folder's path containing your project
-2. Run in terminal `flutter pub run easy_localization_plus:generate`
+2. Run in terminal `flutter pub run easy_localization_plus:generate -S assets/translations` (the default source folder is `resources/langs`)
 3. Change asset loader and past import.
 
   ```dart
@@ -539,7 +539,7 @@ Steps:
     runApp(EasyLocalization(
       child: MyApp(),
       supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],
-      path: 'resources/langs',
+      path: 'assets/translations',
       assetLoader: CodegenLoader()
     ));
   }
@@ -573,7 +573,7 @@ If you have many localization keys and are confused, key generation will help yo
 
 Steps:
 1. Open your terminal in the folder's path containing your project 
-2. Run in terminal `flutter pub run easy_localization_plus:generate -f keys -o locale_keys.g.dart`
+2. Run in terminal `flutter pub run easy_localization_plus:generate -S assets/translations -f keys -o locale_keys.g.dart`
 3. Past import.
 
 ```dart
