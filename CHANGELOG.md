@@ -20,7 +20,7 @@ First release of `easy_localization_plus`, a maintained fork of `easy_localizati
 - Linked files: split the translations of a locale into several files with `":/file.json"` values. `RootBundleAssetLoader` reads them; `generate` does not resolve them yet.
 - `audit` reports misused keys apart from missing ones: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys. It also handles plural and gender keys, ignores commented-out lines and blocks, reads linked files, and matches the members of the keys class with the names the generator gives them.
 - The `--class-name` (`-c`) option of `generate` and `audit`, to choose the name of the generated keys class (`LocaleKeys` by default).
-- `RootBundleAssetLoader` takes an optional `fileLoader` and `linkedFileResolver`, and has the factories `fromRootBundle()` and `fromIOFile()` (reads from the disk). `FileLoader`, `RootBundleFileLoader`, `LinkedFileResolver` and `JsonLinkedFileResolver` are exported.
+- `RootBundleAssetLoader` takes an optional `fileLoader` and `linkedFileResolver`, and has the factory `fromRootBundle()`. `FileLoader`, `RootBundleFileLoader`, `LinkedFileResolver` and `JsonLinkedFileResolver` are exported.
 - The warning logged when a key gives no text says why: the key holds plural or gender forms, leads to nested keys, or is a text used with `plural()` or a gender.
 
 #### Fixed
