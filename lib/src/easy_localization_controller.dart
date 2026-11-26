@@ -1,10 +1,10 @@
 import 'package:easy_localization_plus/easy_localization_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl_standalone.dart'
-    if (dart.library.js_interop) 'package:intl/intl_browser.dart'
-    if (dart.library.html) 'package:intl/intl_browser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'system_locale_io.dart'
+    if (dart.library.js_interop) 'system_locale_web.dart'
+    if (dart.library.html) 'system_locale_web.dart';
 import 'translations.dart';
 
 class EasyLocalizationController extends ChangeNotifier {
