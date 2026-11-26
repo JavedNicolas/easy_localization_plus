@@ -602,7 +602,7 @@ Text(LocaleKeys.title).tr(); //Widget
 
 ## ✅ Audit missing keys
 
-If you prefer to not generate keys you can see an audit of your translation keys to see the one present in your app code but not in your translations file by running the audit command.
+The audit command lists the keys used in your code that are missing from a translation file, or misused. It detects `tr('key')`, `context.tr('key')`, `'key'.tr()`, `plural('key', n)`, `context.plural('key', n)`, `'key'.plural(n)`, `tr('key', gender: ...)` and the members of the generated keys class (`LocaleKeys.key`). It does not detect `Text('key').tr()` and `Text('key').plural(n)` yet.
 
 ```
 flutter pub run easy_localization_plus:audit
@@ -636,6 +636,7 @@ If you are not using the default translations folder path (assets/translations) 
 | ---- | ------------------------------------------------------------------------------------ |
 | 1    | Some keys are used in the code that are not present in one of the localization keys  |
 | 1    | Some keys are misused: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys |
+| 1    | A folder does not exist, or an option is invalid |
 
 ## 🖨️ Logger
 
