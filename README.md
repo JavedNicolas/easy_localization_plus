@@ -550,22 +550,33 @@ Steps:
 
 ### 📦 Localization support for multi module/package project
 
-If you want to add localization support from other modules and packages you can add them via `extraAssetLoaders` parameter:
+If you want to add localization support from other modules and packages you can add them via `extraAssetLoaders` parameter. Each loader receives the same `path` as the main one, so a loader for a package builds the path of the package assets itself, for example:
 
 ```dart
-  void main(){
-    runApp(EasyLocalization(
-      child: MyApp(),
-      supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],
-      path: 'resources/langs',
-      assetLoader: CodegenLoader()
-      extraAssetLoaders: [
-        TranslationsLoader(packageName: 'package_example_1'),
-        TranslationsLoader(packageName: 'package_example_2'),
-      ],
-    ));
-  }
+class PackageAssetLoader extends AssetLoader {
+  const PackageAssetLoader(this.package);
+
+  final String package;
+
+  @override
+  Future<Map<String, dynamic>?> load(String path, Locale locale) =>
+      const RootBundleAssetLoader().load('packages/$package/$path', locale);
+}
+
+void main() {
+  runApp(EasyLocalization(
+    child: MyApp(),
+    supportedLocales: [Locale('en', 'US'), Locale('ar', 'DZ')],
+    path: 'assets/translations',
+    extraAssetLoaders: [
+      PackageAssetLoader('package_example_1'),
+      PackageAssetLoader('package_example_2'),
+    ],
+  ));
+}
 ```
+
+If one of the loaders fails, the error widget is shown.
 
 ### 🔑 Localization keys
 
