@@ -52,8 +52,8 @@ class EasyLocalization extends StatefulWidget {
   /// ```
   final bool useFallbackTranslations;
 
-  /// If a localization key is empty in the locale file, try to use the fallbackLocale file.
-  /// Does not take effect if [useFallbackTranslations] is false.
+  /// Handle an empty translation as a missing one: use the fallbackLocale
+  /// file when [useFallbackTranslations] is true, otherwise display the key.
   /// @Default value false
   /// Example:
   /// ```
@@ -61,23 +61,18 @@ class EasyLocalization extends StatefulWidget {
   /// ```
   final bool useFallbackTranslationsForEmptyResources;
 
-  /// Ignore usage of plural strings for languages that do not use plural rules.
-  /// @Default value false
+  /// Ignore the plural rules of the languages.
+  /// If true, 0, 1 and 2 use the `zero`, `one` and `two` forms and any other
+  /// number uses `other`, whatever the language. If false, the plural rules
+  /// of each language apply, with `few` and `many`. When a form is missing,
+  /// `other` is used.
+  /// @Default value true
   /// Example:
   /// ```
-  /// // Default behavior, use "zero" rule for 0 even if the language doesn't
-  /// // use it by default (e.g. "en"). If "zero" localization for that string
-  /// // doesn't exist, "other" is still used as fallback.
-  /// // "nTimes": "{count, plural, =0{never} =1{once} other{{count} times}}"
-  /// // Text(AppLocalizations.of(context)!.nTimes(_counter)),
-  /// // will print "never, once, 2 times" for ALL languages.
-  /// ignorePluralRules: true
-  /// // Use "zero" rule for 0 only if the language is set to do so (e.g. for
-  /// "lt" but not for "en").
-  /// // "nTimes": "{count, plural, =0{never} =1{once} other{{count} times}}"
-  /// // Text(AppLocalizations.of(context)!.nTimes(_counter)),
-  /// // will print "never, once, 2 times" ONLY for languages with plural rules.
-  /// ignorePluralRules: false
+  /// // "times": {"zero": "never", "one": "once", "other": "{} times"}
+  /// // ignorePluralRules: true  -> 0 gives "never" in every language.
+  /// // ignorePluralRules: false -> 0 gives "0 times" in English, whose rules
+  /// //                             have no zero form.
   /// ```
   final bool ignorePluralRules;
 
@@ -94,25 +89,23 @@ class EasyLocalization extends StatefulWidget {
   // ignore: prefer_typing_uninitialized_variables
   final AssetLoader assetLoader;
 
-  /// Class loader for localization files that belong to other packages.
-  /// You can create your own class by extending [AssetLoader].
+  /// Class loaders for localization files that belong to other packages.
+  /// You can create your own class by extending [AssetLoader]. Each loader
+  /// receives the same [path] as [assetLoader].
   /// Example:
   /// ```dart
-  //   runApp(
-  //   EasyLocalization(
-  //     supportedLocales: const <Locale>[
-  //       Locale('en'),
-  //     ],
-  //     fallbackLocale: const Locale('en'),
-  //     assetLoader: const RootBundleAssetLoader(),
-  //     extraAssetLoaders: [
-  //         TranslationsLoader(packageName: 'package_example_1'),
-  //         TranslationsLoader(packageName: 'package_example_2'),
-  //     ],
-  //     path: 'lib/l10n/translations',
-  //     child: const MainApp(),
-  //   ),
-  // );
+  /// class PackageAssetLoader extends AssetLoader {
+  ///   const PackageAssetLoader(this.package);
+  ///
+  ///   final String package;
+  ///
+  ///   @override
+  ///   Future<Map<String, dynamic>?> load(String path, Locale locale) =>
+  ///       const RootBundleAssetLoader().load('packages/$package/$path', locale);
+  /// }
+  ///
+  /// extraAssetLoaders: [PackageAssetLoader('package_example_1')],
+  /// ```
   /// @Default value `null`
   final List<AssetLoader>? extraAssetLoaders;
 

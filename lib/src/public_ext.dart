@@ -112,12 +112,12 @@ extension StringTranslateExtension on String {
       );
 }
 
-/// BuildContext extension method for access to [locale], [supportedLocales], [fallbackLocale], [delegates] and [deleteSaveLocale()]
+/// BuildContext extension method for access to [locale], [supportedLocales], [fallbackLocale], [localizationDelegates] and [deleteSaveLocale()]
 ///
 /// Example :
 ///
 /// ```dart
-/// context.locale = Locale('en', 'US');
+/// context.setLocale(Locale('en', 'US'));
 /// print(context.locale.toString());
 ///
 /// context.deleteSaveLocale();
@@ -194,10 +194,10 @@ extension BuildContextEasyLocalizationExtension on BuildContext {
   /// }
   /// ```
   /// ```dart
-  /// Text(context.tr('msg', args: ['Easy localization', 'Dart']), // args
-  /// Text(context.tr('msg_named', namedArgs: {'lang': 'Dart'}),   // namedArgs
-  /// Text(context.tr('msg_mixed', args: ['Easy localization'], namedArgs: {'lang': 'Dart'}), // args and namedArgs
-  /// Text(context.tr('gender', gender: _gender ? "female" : "male"), // gender
+  /// Text(context.tr('msg', args: ['Easy localization', 'Dart'])), // args
+  /// Text(context.tr('msg_named', namedArgs: {'lang': 'Dart'})),   // namedArgs
+  /// Text(context.tr('msg_mixed', args: ['Easy localization'], namedArgs: {'lang': 'Dart'})), // args and namedArgs
+  /// Text(context.tr('gender', gender: _gender ? "female" : "male")), // gender
   /// ```
   String tr(
     String key, {

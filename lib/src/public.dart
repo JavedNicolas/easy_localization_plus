@@ -97,7 +97,7 @@ bool trExists(String key, {BuildContext? context}) {
 ///
 ///```dart
 /// Text('money').plural(1000000, format: NumberFormat.compact(locale: context.locale.toString())) // output: You have 1M dollars
-/// print('day'.plural(21)); // output: 21 день
+/// print('day'.plural(21)); // output: 21 дней (21 день with ignorePluralRules: false)
 /// var money = plural('money', 10.23) // output: You have 10.23 dollars
 /// var money = plural('money_args', 10.23, args: ['John', '10.23'])  // output: John has 10.23 dollars
 /// var money = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane'}, name: 'money')  // output: Jane has 10.23 dollars
