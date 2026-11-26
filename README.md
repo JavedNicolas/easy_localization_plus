@@ -22,7 +22,7 @@ Easy and Fast internationalization for your Flutter Apps
 - 💾 React and persist to locale changes
 - ⚡ Supports plural, gender, nesting, RTL locales and more
 - ↩️ Fallback locale keys redirection
-- ⁉️ Error widget for missing translations
+- ⁉️ Error widget when the translation files cannot be loaded
 - ❤️ Extension methods on `Text` and `BuildContext`
 - 💻 Code generation for localization files and keys.
 - 🛡️ Null safety
@@ -139,12 +139,13 @@ class MyApp extends StatelessWidget {
 | assetLoader             | false    | `RootBundleAssetLoader()` | Class loader for localization files. You can create your own class by extending `AssetLoader`. |
 | extraAssetLoaders       | false    | null                      | A List of asset loaders, in case of needing assets being loaded from a different module or package. |
 | fallbackLocale          | false    |                           | Returns the locale when the locale is not in the list `supportedLocales`.                                                                                                     |
-| startLocale             | false    |                           | Overrides device locale.                                                                                                                                                      |
+| startLocale             | false    |                           | Locale used instead of the device locale. When `saveLocale` is `true`, a saved locale takes precedence. |
 | saveLocale              | false    | `true`                    | Save locale in device storage.                                                                                                                                                |
-| useFallbackTranslations | false    | `false`                   | If a localization key is not found in the locale file, try to use the fallbackLocale file.                                                                                    |
-| useFallbackTranslationsForEmptyResources | false    | `false`                   | If translation is empty in the locale file, try to use the fallbackLocale file. Does not take effect if `useFallbackTranslations` is false.                  |
+| useFallbackTranslations | false    | `false`                   | If a localization key is not found in the locale file, use the `fallbackLocale` file. Needs `fallbackLocale`. |
+| useFallbackTranslationsForEmptyResources | false    | `false`                   | Handle an empty translation as a missing one: use the `fallbackLocale` file when `useFallbackTranslations` is `true`, otherwise display the key. |
 | useOnlyLangCode         | false    | `false`                   | Trigger for using only language code for reading localization files.</br></br>Example:</br>`en.json //useOnlyLangCode: true`</br>`en-US.json //useOnlyLangCode: false`        |
-| errorWidget             | false    | `FutureErrorWidget()`     | Shows a custom error widget when an error occurs.                                                                                                                             |
+| ignorePluralRules       | false    | `true`                    | If `true`, 0, 1 and 2 use the `zero`, `one` and `two` forms and any other number uses `other`, whatever the language. If `false`, the plural rules of the language apply, with `few` and `many`. |
+| errorWidget             | false    | Flutter `ErrorWidget`     | Builder `(FlutterError? error) => Widget` shown when the translation files cannot be loaded. |
 
 ## Usage
 
