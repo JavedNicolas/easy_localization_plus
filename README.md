@@ -427,7 +427,7 @@ print('example.emptyNameError'.tr()); //Output: Please fill in your full name
 
 You can split translations for a single locale into multiple files by using linked files. This helps keep your JSON clean and maintainable.
 
-To link an external file, set the key’s value to a path prefixed with `:/`, relative to your translations directory. For example, with default path `assets/translations` and locale `en-US`:
+To link an external file, set the key’s value to a path prefixed with `:/`, relative to the folder of the locale: `<path>/<languageCode>-<countryCode>/`, or `<path>/<languageCode>/` when the locale has no country code. For example, with `path: 'assets/translations'` and the locale `en-US`:
 
 ```json
 {
@@ -448,6 +448,8 @@ assets
 ```
 
 Each linked file must contain a valid JSON object of translation keys.  
+
+Linked files are read by the default `RootBundleAssetLoader`. `generate` does not resolve them yet, and a custom `AssetLoader` has to call a `LinkedFileResolver` itself.
 
 Don't forget to add your linked files (or linked files folder, here assets/translations/en-US/), to your pubspec.yaml : [See installation](#-installation).
 
