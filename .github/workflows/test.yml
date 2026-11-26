@@ -22,3 +22,7 @@ jobs:
 
     - name: Run tests with coverage
       run: flutter test --coverage
+
+    - name: Run the example tests
+      run: flutter test
+      working-directory: example
