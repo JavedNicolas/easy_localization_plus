@@ -39,16 +39,6 @@ dependencies:
   easy_localization_plus: <last_version>
 ```
 
-### Migrating from easy_localization
-
-1. In your `pubspec.yaml`, replace the `easy_localization` dependency with `easy_localization_plus`.
-2. Replace the imports `package:easy_localization/easy_localization.dart` with `package:easy_localization_plus/easy_localization_plus.dart`.
-3. Replace the commands `easy_localization:generate` and `easy_localization:audit` with `easy_localization_plus:generate` and `easy_localization_plus:audit`, then generate your files again: the generated files import the package.
-
-Class names, extensions and the saved locale are unchanged.
-
-[easy_localization_loader](https://github.com/aissat/easy_localization_loader) does not work with easy_localization_plus: only JSON files are supported. If you load your translations from CSV, YAML, XML files or from the network, write your own class extending `AssetLoader`.
-
 Create folder and add translation files like this
 
 ```
@@ -75,7 +65,15 @@ flutter:
     - assets/translations/
 ```
 
+### Migrating from easy_localization
 
+1. In your `pubspec.yaml`, replace the `easy_localization` dependency with `easy_localization_plus`.
+2. Replace the imports `package:easy_localization/easy_localization.dart` with `package:easy_localization_plus/easy_localization_plus.dart`.
+3. Replace the commands `easy_localization:generate` and `easy_localization:audit` with `easy_localization_plus:generate` and `easy_localization_plus:audit`, then generate your files again: the generated files import the package.
+
+Class names, extensions and the saved locale are unchanged.
+
+[easy_localization_loader](https://github.com/aissat/easy_localization_loader) does not work with easy_localization_plus: only JSON files are supported. If you load your translations from CSV, YAML, XML files or from the network, write your own class extending `AssetLoader`.
 
 ### ⚠️ Note on **iOS**
 
