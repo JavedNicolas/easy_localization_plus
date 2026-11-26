@@ -13,7 +13,7 @@ Easy and Fast internationalization for your Flutter Apps
 ![GitHub license](https://img.shields.io/github/license/JavedNicolas/easy_localization_plus?style=flat-square)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)
 
-> **easy_localization_plus** is a maintained fork of [easy_localization](https://github.com/aissat/easy_localization), which is no longer maintained. The API is the same: only the package name changes. See [Migrating from easy_localization](#migrating-from-easy_localization).
+> **easy_localization_plus** is a maintained fork of [easy_localization](https://github.com/aissat/easy_localization), which is no longer maintained. The API is the same: the package name changes, along with a few behaviours listed in the [CHANGELOG](CHANGELOG.md). See [Migrating from easy_localization](#migrating-from-easy_localization).
 
 ## Why easy_localization_plus?
 
@@ -71,7 +71,7 @@ flutter:
 2. Replace the imports `package:easy_localization/easy_localization.dart` with `package:easy_localization_plus/easy_localization_plus.dart`.
 3. Replace the commands `easy_localization:generate` and `easy_localization:audit` with `easy_localization_plus:generate` and `easy_localization_plus:audit`, then generate your files again: the generated files import the package.
 
-Class names, extensions and the saved locale are unchanged.
+Class names, extensions and the saved locale are unchanged. A few behaviours changed: see the 3.1.0 entry of the [CHANGELOG](CHANGELOG.md).
 
 [easy_localization_loader](https://github.com/aissat/easy_localization_loader) does not work with easy_localization_plus: only JSON files are supported. If you load your translations from CSV, YAML, XML files or from the network, write your own class extending `AssetLoader`.
 
