@@ -298,7 +298,7 @@ Example:
 Text('money').plural(1000000, format: NumberFormat.compact(locale: context.locale.toString())) // output: You have 1M dollars
 
 //String
-print('day'.plural(21)); // output: 21 день
+print('day'.plural(21)); // output: 21 дней (21 день with ignorePluralRules: false, see below)
 
 //Static function
 var money = plural('money', 10.23) // output: You have 10.23 dollars
@@ -317,7 +317,7 @@ var money = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane'}, name:
 ### ⚙️ Configuring Plural Rules with `ignorePluralRules`
 
 In some languages, pluralization is simple and only involves using zero, one, two, and other forms, without needing to handle the `few` or `many` categories.  
-By default, `easy_localization_plus` ignores the `few` and `many` plural forms and uses just the zero, one, two, and other forms.
+By default (`ignorePluralRules: true`), `easy_localization_plus` ignores the plural rules of the language: 0, 1 and 2 use the `zero`, `one` and `two` forms, and any other number uses `other`. The `few` and `many` forms are never used.
 
 If you want to enable the handling of the `few` and `many` plural categories for specific languages, you can configure the `ignorePluralRules` flag to `false` in the `EasyLocalization` initialization.
 
@@ -333,7 +333,7 @@ EasyLocalization(
 )
 ```
 
-Setting `ignorePluralRules: false` will enable the `few` and `many` plural categories, allowing your translations to handle all plural forms, including `few` and `many`, for supported languages.
+Setting `ignorePluralRules: false` applies the plural rules of each language, including `few` and `many` (for example, 21 uses `one` in Russian). These rules also decide `zero` and `two`: in English, 0 then uses `other`, and `zero` is only used by the languages that have this form.
 
 
 
