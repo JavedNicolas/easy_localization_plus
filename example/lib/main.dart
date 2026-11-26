@@ -83,10 +83,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     builder: (_) => LanguageView(), fullscreenDialog: true),
               );
             },
-            child: Icon(
-              Icons.language,
-              color: Colors.white,
-            ),
+            child: Icon(Icons.language),
           ),
         ],
       ),
