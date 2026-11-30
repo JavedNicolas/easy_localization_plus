@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,32 +15,37 @@ const _preservedKeywords = [
   'female',
 ];
 
-void main(List<String> args) {
-  if (_isHelpCommand(args)) {
-    _printHelperDisplay();
-  } else {
-    handleLangFiles(_generateOption(args));
+Future<void> main(List<String> args) async {
+  final options = GenerateOptions();
+  final parser = _generateArgParser(options);
+
+  final ArgResults results;
+  try {
+    results = parser.parse(args);
+  } on FormatException catch (e) {
+    stderr.writeln('Error: ${e.message}');
+    stderr.writeln('Run with --help to see the options.');
+    exitCode = 1;
+    return;
   }
-}
 
-bool _isHelpCommand(List<String> args) {
-  return args.length == 1 && (args[0] == '--help' || args[0] == '-h');
-}
+  if (results['help'] as bool) {
+    stdout.writeln(parser.usage);
+    return;
+  }
 
-void _printHelperDisplay() {
-  var parser = _generateArgParser(null);
-  stdout.writeln(parser.usage);
-}
-
-GenerateOptions _generateOption(List<String> args) {
-  var generateOptions = GenerateOptions();
-  var parser = _generateArgParser(generateOptions);
-  parser.parse(args);
-  return generateOptions;
+  try {
+    await handleLangFiles(options);
+  } catch (e) {
+    stderr.writeln('Error: ${'$e'.split('\n').first}');
+    exitCode = 1;
+  }
 }
 
 ArgParser _generateArgParser(GenerateOptions? generateOptions) {
   var parser = ArgParser();
+
+  parser.addFlag('help', abbr: 'h', negatable: false, help: 'Show this help.');
 
   parser.addOption('source-dir',
       abbr: 'S',
@@ -114,7 +118,7 @@ class GenerateOptions {
   }
 }
 
-void handleLangFiles(GenerateOptions options) async {
+Future<void> handleLangFiles(GenerateOptions options) async {
   if (options.format == 'keys' && !isValidClassName(options.className)) {
     stderr.writeln('Invalid class name "${options.className}": '
         'use a Dart identifier, such as LocaleKeys');
@@ -129,7 +133,8 @@ void handleLangFiles(GenerateOptions options) async {
   final outputPath =
       Directory(path.join(current.path, output.path, options.outputFile));
   if (!await sourcePath.exists()) {
-    stderr.writeln('Source path does not exist');
+    stderr.writeln('Source folder does not exist: ${sourcePath.path}');
+    exitCode = 1;
     return;
   }
 
@@ -137,7 +142,8 @@ void handleLangFiles(GenerateOptions options) async {
   if (options.sourceFile != null) {
     final sourceFile = File(path.join(source.path, options.sourceFile));
     if (!await sourceFile.exists()) {
-      stderr.writeln('Source file does not exist (${sourceFile.toString()})');
+      stderr.writeln('Source file does not exist: ${sourceFile.path}');
+      exitCode = 1;
       return;
     }
     files = [sourceFile];
@@ -147,9 +153,10 @@ void handleLangFiles(GenerateOptions options) async {
   }
 
   if (files.isNotEmpty) {
-    generateFile(files, outputPath, options);
+    await generateFile(files, outputPath, options);
   } else {
-    stderr.writeln('Source path empty');
+    stderr.writeln('No JSON file in the source folder: ${sourcePath.path}');
+    exitCode = 1;
   }
 }
 
@@ -172,26 +179,17 @@ bool isValidClassName(String? name) =>
     RegExp(r'^[A-Za-z_$][A-Za-z0-9_$]*$').hasMatch(name) &&
     !_reservedClassNames.contains(name);
 
-Future<List<FileSystemEntity>> dirContents(Directory dir) {
-  var files = <FileSystemEntity>[];
-  var completer = Completer<List<FileSystemEntity>>();
-  var lister = dir.list(recursive: false);
-  lister.listen((file) => files.add(file),
-      onDone: () => completer.complete(files));
-  return completer.future;
-}
+/// The files and folders of [dir]. An error while listing it completes the
+/// future with that error.
+Future<List<FileSystemEntity>> dirContents(Directory dir) =>
+    dir.list(recursive: false).toList();
 
-void generateFile(
+Future<void> generateFile(
   List<FileSystemEntity> files,
   Directory outputPath,
   GenerateOptions options,
 ) async {
   final className = options.className ?? 'LocaleKeys';
-  var generatedFile = File(outputPath.path);
-  if (!generatedFile.existsSync()) {
-    generatedFile.createSync(recursive: true);
-  }
-
   var classBuilder = StringBuffer();
 
   switch (options.format) {
@@ -206,10 +204,16 @@ void generateFile(
     //   await _writeCsv(classBuilder, files);
     // break;
     default:
-      stderr.writeln('Format not supported');
+      stderr.writeln('Format not supported: ${options.format}');
+      exitCode = 1;
+      return;
   }
 
   classBuilder.writeln('}');
+  var generatedFile = File(outputPath.path);
+  if (!generatedFile.existsSync()) {
+    generatedFile.createSync(recursive: true);
+  }
   generatedFile.writeAsStringSync(classBuilder.toString());
 
   stdout.writeln('All done! File generated in ${outputPath.path}');
