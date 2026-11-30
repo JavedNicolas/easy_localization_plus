@@ -226,4 +226,12 @@ Text(tr('greeting', gender: 'male'));
       expect(output, contains('all good!'));
     }, timeout: const Timeout(Duration(minutes: 2)));
   });
+
+  test('audit --help lists the options', () async {
+    final result = await Process.run('dart', ['run', 'easy_localization_plus:audit', '--help']);
+
+    expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
+    expect(result.stdout, contains('--translations-dir'));
+    expect(result.stdout, contains('--class-name'));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -7,13 +7,25 @@ Future<void> main(List<String> args) async {
   final actual = args.isEmpty ? ['audit'] : args;
   var parser = ArgParser();
 
-  parser.addOption('translations-dir', abbr: 't', defaultsTo: 'assets/translations');
-  parser.addOption('source-dir', abbr: 's', defaultsTo: 'lib');
-  parser.addFlag('show-warnings', abbr: 'w', defaultsTo: false);
-  parser.addOption('class-name', abbr: 'c', defaultsTo: 'LocaleKeys');
+  parser.addFlag('help', abbr: 'h', negatable: false, help: 'Show this help.');
+  parser.addOption('translations-dir',
+      abbr: 't', defaultsTo: 'assets/translations', help: 'Folder containing the translation files.');
+  parser.addOption('source-dir', abbr: 's', defaultsTo: 'lib', help: 'Folder containing the Dart code of the app.');
+  parser.addFlag('show-warnings',
+      abbr: 'w', defaultsTo: false, help: 'Also list the keys built with variables, which cannot be checked.');
+  parser.addOption('class-name',
+      abbr: 'c', defaultsTo: 'LocaleKeys', help: 'Name of the keys class, if it was generated with generate --class-name.');
 
   try {
     var argResults = parser.parse(actual);
+    if (argResults['help'] as bool) {
+      stdout.writeln('Lists the translation keys used in the code that are missing from a translation file, or misused.');
+      stdout.writeln();
+      stdout.writeln('Usage: dart run easy_localization_plus:audit [options]');
+      stdout.writeln();
+      stdout.writeln(parser.usage);
+      return;
+    }
     final transDir = argResults['translations-dir'] as String;
     final srcDir = argResults['source-dir'] as String;
     final showWarnings = argResults['show-warnings'] as bool;
