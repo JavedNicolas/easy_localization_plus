@@ -18,14 +18,18 @@ abstract class LinkedFileResolver {
     Set<String>? visited,
     int depth = 0,
     String? countryCode,
+    String? scriptCode,
   });
 
-  String getLinkedLocalePath(String basePath, String filePath, String languageCode, {String? countryCode}) {
-    if (countryCode != null) {
-      return '$basePath/$languageCode-$countryCode/$filePath';
-    }
-
-    return '$basePath/$languageCode/$filePath';
+  /// The path of the linked file [filePath], in the folder named like the
+  /// translation file of the locale: `zh-Hant-TW/` for languageCode `zh`,
+  /// scriptCode `Hant` and countryCode `TW`, `en/` for `en` alone.
+  String getLinkedLocalePath(String basePath, String filePath, String languageCode,
+      {String? countryCode, String? scriptCode}) {
+    final folder = [languageCode, scriptCode, countryCode]
+        .where((part) => part != null && part.isNotEmpty)
+        .join('-');
+    return '$basePath/$folder/$filePath';
   }
 }
 
@@ -40,6 +44,7 @@ class JsonLinkedFileResolver extends LinkedFileResolver {
     Set<String>? visited,
     int depth = 0,
     String? countryCode,
+    String? scriptCode,
   }) async {
     visited ??= <String>{};
 
@@ -55,7 +60,8 @@ class JsonLinkedFileResolver extends LinkedFileResolver {
 
       if (value is String && value.startsWith(':/')) {
         final rawPath = value.substring(2).trim();
-        final linkedAssetPath = getLinkedLocalePath(basePath, rawPath, languageCode, countryCode: countryCode);
+        final linkedAssetPath =
+            getLinkedLocalePath(basePath, rawPath, languageCode, countryCode: countryCode, scriptCode: scriptCode);
 
         if (visited.contains(linkedAssetPath)) {
           throw StateError('Cyclic linked files detected at "$linkedAssetPath" (key: "$key").');
@@ -74,6 +80,7 @@ class JsonLinkedFileResolver extends LinkedFileResolver {
             visited: visited,
             depth: depth + 1,
             countryCode: countryCode,
+            scriptCode: scriptCode,
           );
           fullJson[key] = resolved;
         } catch (e) {
@@ -89,6 +96,7 @@ class JsonLinkedFileResolver extends LinkedFileResolver {
           visited: visited,
           depth: depth,
           countryCode: countryCode,
+          scriptCode: scriptCode,
         );
       }
     }

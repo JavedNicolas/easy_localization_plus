@@ -59,6 +59,7 @@ class RootBundleAssetLoader extends AssetLoader {
     return await linkedFileResolver.resolveLinkedFiles(
       basePath: path,
       languageCode: locale.languageCode,
+      scriptCode: locale.scriptCode,
       countryCode: locale.countryCode,
       baseJson: baseJson,
     );

@@ -307,6 +307,22 @@ Text(tr('greeting', gender: 'male'));
       expect(nonTextKeys['en'], {'max_items': 'number', 'list.colors': 'list', 'list.enabled': 'boolean'});
     });
 
+    test('reads the linked files of a locale with a script code in its own folder', () async {
+      File('${translationsDir.path}/zh-Hans.json').writeAsStringSync('{"errors": ":/errors.json"}');
+      Directory('${translationsDir.path}/zh-Hans').createSync();
+      File('${translationsDir.path}/zh-Hans/errors.json').writeAsStringSync('{"not_found": "未找到"}');
+      File('${translationsDir.path}/zh-Hant-TW.json').writeAsStringSync('{"errors": ":/errors.json"}');
+      Directory('${translationsDir.path}/zh-Hant-TW').createSync();
+      File('${translationsDir.path}/zh-Hant-TW/errors.json').writeAsStringSync('{"not_found": "未找到"}');
+      final errors = <String, String>{};
+      final keys = await KeyParser().parseKeysInTranslationsDir(translationsDir, errors: errors);
+
+      expect(keys['zh-Hans'], {'errors.not_found'});
+      expect(keys['zh-Hant-TW'], {'errors.not_found'});
+      expect(errors.keys, isNot(contains('zh-Hans')));
+      expect(errors.keys, isNot(contains('zh-Hant-TW')));
+    });
+
     test('reads the other files and reports the unreadable ones', () async {
       final errors = <String, String>{};
       final keys = await KeyParser().parseKeysInTranslationsDir(translationsDir, errors: errors);

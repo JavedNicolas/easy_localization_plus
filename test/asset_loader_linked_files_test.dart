@@ -30,6 +30,27 @@ void main() async {
     });
 
     group('RootBundleAssetLoader with linked files', () {
+      test('reads the linked files of a locale with a script code in its own folder', () async {
+        final locale = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans');
+        final controller = EasyLocalizationController(
+          forceLocale: locale,
+          path: 'i18n',
+          supportedLocales: [locale],
+          useOnlyLangCode: false,
+          useFallbackTranslations: false,
+          saveLocale: false,
+          onLoadError: (FlutterError e) {
+            log(e.toString());
+          },
+          assetLoader: const RootBundleAssetLoader(fileLoader: IOFileLoader()),
+        );
+
+        final result = await controller.loadTranslationData(locale);
+
+        expect(result['title'], '你好');
+        expect(result['errors']['not_found'], '未找到');
+      });
+
       test('should load single linked file', () async {
         final controller = EasyLocalizationController(
           forceLocale: const Locale('en', 'linked'),

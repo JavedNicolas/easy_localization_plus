@@ -70,9 +70,11 @@ class KeyParser {
       if (!file.path.endsWith('.json')) continue;
 
       final local = basenameWithoutExtension(file.path);
-      final langCode = local.split('-').first;
-      final hasCountryCode = local.split('-').length > 1;
-      final countryCode = hasCountryCode ? local.split('-').last : null;
+      final parts = local.split('-');
+      final langCode = parts.first;
+      // A 4-letter part is a script (Hans, Latn), any other part a country (TW, US, 419).
+      final scriptCode = parts.length > 1 && parts[1].length == 4 ? parts[1] : null;
+      final countryCode = parts.length > (scriptCode != null ? 2 : 1) ? parts.last : null;
       try {
         final jsonMap = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
 
@@ -82,6 +84,7 @@ class KeyParser {
           languageCode: langCode,
           baseJson: jsonMap,
           countryCode: countryCode,
+          scriptCode: scriptCode,
         );
         final languageNonTextKeys = <String, String>{};
         result[local] = _flatten(resolvedJson, '', languageNonTextKeys);

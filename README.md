@@ -427,7 +427,7 @@ print('example.emptyNameError'.tr()); //Output: Please fill in your full name
 
 You can split translations for a single locale into multiple files by using linked files. This helps keep your JSON clean and maintainable.
 
-To link an external file, set the key’s value to a path prefixed with `:/`, relative to the folder of the locale: `<path>/<languageCode>-<countryCode>/`, or `<path>/<languageCode>/` when the locale has no country code. For example, with `path: 'assets/translations'` and the locale `en-US`:
+To link an external file, set the key’s value to a path prefixed with `:/`, relative to the folder named like the translation file of the locale: `en-US/` for `en-US.json`, `en/` for `en.json`, `zh-Hans/` for `zh-Hans.json`. For example, with `path: 'assets/translations'` and the locale `en-US`:
 
 ```json
 {
