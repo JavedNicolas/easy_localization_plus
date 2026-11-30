@@ -343,7 +343,9 @@ Text(tr('greeting', gender: 'male'));
       final output = '${result.stdout}${result.stderr}';
 
       expect(result.exitCode, 1, reason: output);
-      expect(output, contains('Cannot read the translation file'));
+      // The report goes to stdout, stderr is kept for errors of the command.
+      expect(result.stdout, contains('Cannot read the translation file'));
+      expect(result.stderr, isNot(contains('Language:')), reason: output);
       expect(output, contains('Language: fr'));
       expect(output, contains('Language: de'));
       expect(output, contains('Language: en'));

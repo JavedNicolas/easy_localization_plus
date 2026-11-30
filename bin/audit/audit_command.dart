@@ -252,13 +252,13 @@ class AuditCommand {
     required bool showWarnings,
     required String keysClassName,
   }) {
-    stderr.writeln('=== Keys Audit ===');
+    stdout.writeln('=== Keys Audit ===');
 
     var hasErrors = false;
     for (var lang in fileErrors.keys) {
       hasErrors = true;
-      stderr.writeln('\nLanguage: $lang');
-      stderr.writeln('  ❌ Cannot read the translation file: ${fileErrors[lang]}');
+      stdout.writeln('\nLanguage: $lang');
+      stdout.writeln('  ❌ Cannot read the translation file: ${fileErrors[lang]}');
     }
 
     for (var lang in allTranslations.keys) {
@@ -266,35 +266,35 @@ class AuditCommand {
           keysClassName: keysClassName, nonTextKeys: nonTextKeys[lang] ?? const {});
       hasErrors = hasErrors || audit.hasErrors;
 
-      stderr.writeln('\nLanguage: $lang');
+      stdout.writeln('\nLanguage: $lang');
       if (!audit.hasErrors && (audit.withVariables.isEmpty || !showWarnings)) {
-        stderr.writeln('  ✅ all good!');
+        stdout.writeln('  ✅ all good!');
       }
 
       if (audit.missing.isNotEmpty) {
-        stderr.writeln('  🔴 Missing (${audit.missing.length}):');
+        stdout.writeln('  🔴 Missing (${audit.missing.length}):');
         for (var key in audit.missing) {
-          stderr.writeln('    – $key');
+          stdout.writeln('    – $key');
         }
       }
 
       if (audit.misused.isNotEmpty) {
-        stderr.writeln('  🟠 Misused (${audit.misused.length}):');
+        stdout.writeln('  🟠 Misused (${audit.misused.length}):');
         for (var misusedKey in audit.misused) {
-          stderr.writeln('    – $misusedKey');
+          stdout.writeln('    – $misusedKey');
         }
       }
 
       if (audit.withVariables.isNotEmpty && showWarnings) {
-        stderr.writeln('  🟡 Missing with variables (${audit.withVariables.length}):');
-        stderr.writeln('    These keys may not be missing as they contain variables that cannot be verified.');
+        stdout.writeln('  🟡 Missing with variables (${audit.withVariables.length}):');
+        stdout.writeln('    These keys may not be missing as they contain variables that cannot be verified.');
         for (var key in audit.withVariables) {
-          stderr.writeln('    – $key');
+          stdout.writeln('    – $key');
         }
       }
     }
 
-    if (hasErrors) stderr.writeln('\n');
+    if (hasErrors) stdout.writeln('\n');
     return hasErrors;
   }
 }

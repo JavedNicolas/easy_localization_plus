@@ -49,7 +49,7 @@ Future<void> main(List<String> args) async {
       showWarnings: showWarnings,
       keysClassName: keysClassName,
     );
-    // exitCode rather than exit(): the report written to stderr is flushed
+    // exitCode rather than exit(): the report written to stdout is flushed
     // before the process ends.
     if (hasErrors) exitCode = 1;
   } catch (e) {
