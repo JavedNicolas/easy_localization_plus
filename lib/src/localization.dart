@@ -259,8 +259,14 @@ class Localization {
       final shown = nestedKeys.length > 3
           ? '${nestedKeys.take(3).join(', ')}, ...'
           : nestedKeys.join(', ');
+      final suggestion = translations?.firstTextKeyUnder(key);
       return '$label key [$key] leads to nested keys ($shown): '
-          'use one of them, such as $key.${nestedKeys.first}';
+          'use one of them${suggestion != null ? ', such as $suggestion' : ''}';
+    }
+
+    final nonTextType = translations?.nonTextTypeOf(key);
+    if (nonTextType != null) {
+      return '$label key [$key] is a $nonTextType, not a text';
     }
 
     final textKey = translations?.textKeyIn(key);

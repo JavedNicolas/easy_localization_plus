@@ -636,7 +636,7 @@ If you are not using the default translations folder path (assets/translations) 
 | Code | Description                                                                          | 
 | ---- | ------------------------------------------------------------------------------------ |
 | 1    | Some keys are used in the code that are not present in one of the localization keys  |
-| 1    | Some keys are misused: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys |
+| 1    | Some keys are misused: `tr()` on plural or gender forms, `plural()` or a gender on a text, a key leading to nested keys, a value that is a number, a boolean or a list instead of a text |
 | 1    | A folder does not exist, or an option is invalid |
 | 1    | A translation file cannot be read (invalid JSON, missing linked file): it is reported and the other languages are still audited |
 

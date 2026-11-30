@@ -56,6 +56,36 @@ class Translations {
     return null;
   }
 
+  /// The first key under [key] that leads to a text, such as
+  /// `menu.group.label` for `menu`, or null when there is none. Only a key
+  /// that [get] can read is returned: a nested key whose name contains a dot
+  /// is skipped.
+  String? firstTextKeyUnder(String key) {
+    String? search(dynamic value, String path) {
+      if (value is String) return get(path) != null ? path : null;
+      if (value is Map) {
+        for (final entry in value.entries) {
+          final found = search(entry.value, '$path.${entry.key}');
+          if (found != null) return found;
+        }
+      }
+      return null;
+    }
+
+    final value = _valueAt(key);
+    return value is Map ? search(value, key) : null;
+  }
+
+  /// The type of the value of [key] when it is not a text: `number`,
+  /// `boolean` or `list`, or null for any other value.
+  String? nonTextTypeOf(String key) {
+    final value = _valueAt(key);
+    if (value is num) return 'number';
+    if (value is bool) return 'boolean';
+    if (value is List) return 'list';
+    return null;
+  }
+
   dynamic _valueAt(String key) {
     final nestedValue = isNestedKey(key) ? _getNestedValue(key) : null;
     return nestedValue ?? _translations?[key];

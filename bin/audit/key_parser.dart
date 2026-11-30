@@ -54,9 +54,13 @@ class KeyParser {
   /// Also handles linked translation files (those containing ':/file.json' references)
   /// A file that cannot be read (invalid JSON, missing linked file...) is left
   /// out of the result, and its error is added to [errors] under its language.
+  /// The keys whose value is not a text (a number, a boolean or a list) are
+  /// left out too, and added to [nonTextKeys] under the language, with the
+  /// type of their value.
   Future<Map<String, Set<String>>> parseKeysInTranslationsDir(
     Directory translationsDir, {
     Map<String, String>? errors,
+    Map<String, Map<String, String>>? nonTextKeys,
   }) async {
     final result = <String, Set<String>>{};
     const IOFileLoader fileLoader = IOFileLoader();
@@ -79,7 +83,9 @@ class KeyParser {
           baseJson: jsonMap,
           countryCode: countryCode,
         );
-        result[local] = _flatten(resolvedJson);
+        final languageNonTextKeys = <String, String>{};
+        result[local] = _flatten(resolvedJson, '', languageNonTextKeys);
+        nonTextKeys?[local] = languageNonTextKeys;
       } catch (e) {
         errors?[local] = '$e'.split('\n').first;
       }
@@ -87,7 +93,7 @@ class KeyParser {
     return result;
   }
 
-  Set<String> _flatten(Map<String, dynamic> json, [String parentKey = '']) {
+  Set<String> _flatten(Map<String, dynamic> json, String parentKey, Map<String, String> nonTextKeys) {
     final keys = <String>{};
     for (var entry in json.entries) {
       final key = entry.key;
@@ -100,12 +106,16 @@ class KeyParser {
       }
 
       if (value is Map<String, dynamic>) {
-        keys.addAll(_flatten(value, newKey));
+        keys.addAll(_flatten(value, newKey, nonTextKeys));
         continue;
       }
 
       if (value is List || value is num || value is bool) {
-        keys.add(newKey);
+        nonTextKeys[newKey] = value is List
+            ? 'list'
+            : value is bool
+                ? 'boolean'
+                : 'number';
       }
     }
     return keys;

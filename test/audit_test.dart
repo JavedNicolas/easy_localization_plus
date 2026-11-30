@@ -60,7 +60,7 @@ void main() {
         'profile': {KeyUsage.text}
       });
 
-      expect(result.misused.single.toString(), 'profile: leads to nested keys, use one of them, such as profile.reset_password');
+      expect(result.misused.single.toString(), 'profile: leads to nested keys, use one of them, such as profile.reset_password.label');
     });
   });
 
@@ -146,6 +146,104 @@ void main() {
     });
   });
 
+  group('audit, keys whose value is not a text', () {
+    const nonTextKeys = {
+      'max_items': 'number',
+      'colors': 'list',
+      'apples.other': 'number',
+      'greeting2.male': 'boolean',
+    };
+    const keys = {'apples.one', 'greeting2.female'};
+
+    LanguageAudit auditNonText(Map<String, Set<KeyUsage>> used) =>
+        auditLanguage(keys, used, nonTextKeys: nonTextKeys);
+
+    test('reports a number or a list used as a text', () {
+      final result = auditNonText({
+        'max_items': {KeyUsage.text},
+        'colors': {KeyUsage.text},
+      });
+
+      expect(result.missing, isEmpty);
+      expect(result.misused.map((key) => '$key'),
+          ['max_items: is a number, not a text', 'colors: is a list, not a text']);
+    });
+
+    test('reports a plural form that is not a text', () {
+      expect(
+          auditNonText({
+            'apples': {KeyUsage.plural}
+          }).misused.single.toString(),
+          'apples.other: is a number, not a text');
+    });
+
+    test('reports a gender form that is not a text', () {
+      expect(
+          auditNonText({
+            'greeting2': {KeyUsage.gender}
+          }).misused.single.toString(),
+          'greeting2.male: is a boolean, not a text');
+    });
+
+    test('reports a plural form that is not a text when other is a text', () {
+      final result = auditLanguage(
+        {'pears.other'},
+        {
+          'pears': {KeyUsage.plural}
+        },
+        nonTextKeys: {'pears.one': 'number'},
+      );
+
+      expect(result.misused.single.toString(), 'pears.one: is a number, not a text');
+    });
+
+    test('reports a member of the keys class that only leads to values that are not texts', () {
+      final result = auditLanguage(
+        const {},
+        {
+          'config': {KeyUsage.generatedKey}
+        },
+        nonTextKeys: {'config.limit': 'number'},
+      );
+
+      expect(result.missing, isEmpty);
+      expect(result.misused.single.toString(), 'LocaleKeys.config: only leads to values that are not texts');
+    });
+
+    test('suggests a nested key that leads to a text', () {
+      final result = auditLanguage(
+        {'menu.title'},
+        {
+          'menu': {KeyUsage.text}
+        },
+        nonTextKeys: {'menu.count': 'number'},
+      );
+
+      expect(result.misused.single.toString(), 'menu: leads to nested keys, use one of them, such as menu.title');
+    });
+
+    test('suggests a deeper nested key that leads to a text', () {
+      final result = auditLanguage(
+        {'menu.group.label'},
+        {
+          'menu': {KeyUsage.text}
+        },
+        nonTextKeys: {'menu.count': 'number'},
+      );
+
+      expect(result.misused.single.toString(), 'menu: leads to nested keys, use one of them, such as menu.group.label');
+    });
+
+    test('reports a member of the keys class whose value is not a text', () {
+      final result = auditNonText({
+        'max_items': {KeyUsage.generatedKey}
+      });
+
+      expect(result.missing, isEmpty);
+      expect(result.misused.single.toString(), 'max_items: is a number, not a text');
+    });
+  });
+
   test('lists the keys built with variables as unverifiable', () {
     final result = audit({
       'errors.\$code': {KeyUsage.text}
@@ -198,6 +296,16 @@ Text(tr('greeting', gender: 'male'));
     });
 
     tearDown(() => root.deleteSync(recursive: true));
+
+    test('sets aside the keys whose value is not a text', () async {
+      File('${translationsDir.path}/en.json')
+          .writeAsStringSync('{"title": "Hello", "max_items": 3, "list": {"colors": ["red"], "enabled": true}}');
+      final nonTextKeys = <String, Map<String, String>>{};
+      final keys = await KeyParser().parseKeysInTranslationsDir(translationsDir, nonTextKeys: nonTextKeys);
+
+      expect(keys['en'], {'title'});
+      expect(nonTextKeys['en'], {'max_items': 'number', 'list.colors': 'list', 'list.enabled': 'boolean'});
+    });
 
     test('reads the other files and reports the unreadable ones', () async {
       final errors = <String, String>{};

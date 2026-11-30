@@ -31,18 +31,29 @@ class LanguageAudit {
 
 /// Checks the keys [used] in the code against the keys of one language,
 /// [translationKeys], whose entries are the dotted paths of its texts.
+/// [nonTextKeys] gives the keys of the language whose value is not a text,
+/// with the type of the value (`number`, `boolean` or `list`).
 LanguageAudit auditLanguage(
   Set<String> translationKeys,
   Map<String, Set<KeyUsage>> used, {
   String keysClassName = 'LocaleKeys',
+  Map<String, String> nonTextKeys = const {},
 }) {
   final audit = LanguageAudit();
+  final allKeys = {...translationKeys, ...nonTextKeys.keys};
 
   for (final entry in used.entries) {
     final key = entry.key;
     for (final usage in entry.value) {
       if (usage == KeyUsage.generatedKey) {
-        if (!_isGeneratedKeyName(key, translationKeys)) {
+        if (_isGeneratedKeyName(key, translationKeys)) continue;
+
+        final nonTextKey = _generatedNonTextKey(key, nonTextKeys);
+        if (nonTextKey != null) {
+          audit.misused.add(MisusedKey(nonTextKey, _notATextReason(nonTextKeys[nonTextKey]!)));
+        } else if (_isGeneratedKeyName(key, nonTextKeys.keys.toSet())) {
+          audit.misused.add(MisusedKey('$keysClassName.$key', 'only leads to values that are not texts'));
+        } else {
           audit.missing.add('$keysClassName.$key');
         }
         continue;
@@ -57,13 +68,13 @@ LanguageAudit auditLanguage(
 
       switch (usage) {
         case KeyUsage.text:
-          _checkText(key, translationKeys, audit);
+          _checkText(key, translationKeys, nonTextKeys, allKeys, audit);
           break;
         case KeyUsage.plural:
-          _checkPlural(key, translationKeys, audit);
+          _checkPlural(key, translationKeys, nonTextKeys, audit);
           break;
         case KeyUsage.gender:
-          _checkGender(key, translationKeys, audit);
+          _checkGender(key, translationKeys, nonTextKeys, audit);
           break;
         case KeyUsage.generatedKey:
           break;
@@ -74,10 +85,24 @@ LanguageAudit auditLanguage(
   return audit;
 }
 
-void _checkText(String key, Set<String> translationKeys, LanguageAudit audit) {
+String _notATextReason(String type) => 'is a $type, not a text';
+
+void _checkText(
+  String key,
+  Set<String> translationKeys,
+  Map<String, String> nonTextKeys,
+  Set<String> allKeys,
+  LanguageAudit audit,
+) {
   if (translationKeys.contains(key)) return;
 
-  final nestedKeys = _nestedKeysOf(key, translationKeys);
+  final type = nonTextKeys[key];
+  if (type != null) {
+    audit.misused.add(MisusedKey(key, _notATextReason(type)));
+    return;
+  }
+
+  final nestedKeys = _nestedKeysOf(key, allKeys);
   if (nestedKeys.isEmpty) {
     audit.missing.add(key);
   } else if (nestedKeys.every(_pluralForms.contains)) {
@@ -85,28 +110,65 @@ void _checkText(String key, Set<String> translationKeys, LanguageAudit audit) {
   } else if (nestedKeys.any(_genderForms.contains)) {
     audit.misused.add(MisusedKey(key, 'holds gender forms, use tr() with a gender'));
   } else {
-    audit.misused.add(MisusedKey(key, 'leads to nested keys, use one of them, such as $key.${nestedKeys.first}'));
+    final textKey = translationKeys.firstWhere((translationKey) => translationKey.startsWith('$key.'),
+        orElse: () => '$key.${nestedKeys.first}');
+    audit.misused.add(MisusedKey(key, 'leads to nested keys, use one of them, such as $textKey'));
   }
 }
 
-void _checkPlural(String key, Set<String> translationKeys, LanguageAudit audit) {
-  if (translationKeys.contains('$key.other')) return;
+void _checkPlural(
+  String key,
+  Set<String> translationKeys,
+  Map<String, String> nonTextKeys,
+  LanguageAudit audit,
+) {
+  if (translationKeys.contains('$key.other')) {
+    for (final form in _pluralForms) {
+      final formType = nonTextKeys['$key.$form'];
+      if (formType != null) audit.misused.add(MisusedKey('$key.$form', _notATextReason(formType)));
+    }
+    return;
+  }
 
-  if (translationKeys.contains(key)) {
+  final otherType = nonTextKeys['$key.other'];
+  final type = nonTextKeys[key];
+  if (otherType != null) {
+    audit.misused.add(MisusedKey('$key.other', _notATextReason(otherType)));
+  } else if (translationKeys.contains(key)) {
     audit.misused.add(MisusedKey(key, 'is a text, used with plural(), use tr()'));
+  } else if (type != null) {
+    audit.misused.add(MisusedKey(key, _notATextReason(type)));
   } else {
     audit.missing.add('$key.other');
   }
 }
 
-void _checkGender(String key, Set<String> translationKeys, LanguageAudit audit) {
+void _checkGender(
+  String key,
+  Set<String> translationKeys,
+  Map<String, String> nonTextKeys,
+  LanguageAudit audit,
+) {
   if (translationKeys.contains(key)) {
     audit.misused.add(MisusedKey(key, 'is a text, used with a gender, remove the gender'));
     return;
   }
 
+  final type = nonTextKeys[key];
+  if (type != null) {
+    audit.misused.add(MisusedKey(key, _notATextReason(type)));
+    return;
+  }
+
   for (final form in _genderForms) {
-    if (!translationKeys.contains('$key.$form')) audit.missing.add('$key.$form');
+    final formKey = '$key.$form';
+    final formType = nonTextKeys[formKey];
+    if (translationKeys.contains(formKey)) continue;
+    if (formType != null) {
+      audit.misused.add(MisusedKey(formKey, _notATextReason(formType)));
+    } else {
+      audit.missing.add(formKey);
+    }
   }
 }
 
@@ -127,6 +189,17 @@ List<String> _nestedKeysOf(String key, Set<String> translationKeys) {
 /// key. The generator names a key after its dotted path with the dots
 /// replaced by underscores, for texts and for the keys holding nested keys,
 /// but not for the plural and gender forms themselves (`money.other`).
+/// The key whose value is not a text and that [name], a member of the
+/// generated keys class, names, or null when there is none.
+String? _generatedNonTextKey(String name, Map<String, String> nonTextKeys) {
+  for (final key in nonTextKeys.keys) {
+    final parts = key.split('.');
+    final isForm = parts.length > 1 && (_pluralForms.contains(parts.last) || _genderForms.contains(parts.last));
+    if (!isForm && parts.join('_') == name) return key;
+  }
+  return null;
+}
+
 bool _isGeneratedKeyName(String name, Set<String> translationKeys) {
   for (final translationKey in translationKeys) {
     final parts = translationKey.split('.');
@@ -162,15 +235,19 @@ class AuditCommand {
 
     final keyParser = KeyParser();
     final fileErrors = <String, String>{};
-    final allTranslations = await keyParser.parseKeysInTranslationsDir(translationDir, errors: fileErrors);
+    final nonTextKeys = <String, Map<String, String>>{};
+    final allTranslations =
+        await keyParser.parseKeysInTranslationsDir(translationDir, errors: fileErrors, nonTextKeys: nonTextKeys);
     final usedKeys = keyParser.parseKeysInSourceDir(sourceDir, keysClassName: keysClassName);
 
-    return _report(allTranslations, fileErrors, usedKeys, showWarnings: showWarnings, keysClassName: keysClassName);
+    return _report(allTranslations, fileErrors, nonTextKeys, usedKeys,
+        showWarnings: showWarnings, keysClassName: keysClassName);
   }
 
   bool _report(
     Map<String, Set<String>> allTranslations,
     Map<String, String> fileErrors,
+    Map<String, Map<String, String>> nonTextKeys,
     Map<String, Set<KeyUsage>> usedKeys, {
     required bool showWarnings,
     required String keysClassName,
@@ -185,7 +262,8 @@ class AuditCommand {
     }
 
     for (var lang in allTranslations.keys) {
-      final audit = auditLanguage(allTranslations[lang]!, usedKeys, keysClassName: keysClassName);
+      final audit = auditLanguage(allTranslations[lang]!, usedKeys,
+          keysClassName: keysClassName, nonTextKeys: nonTextKeys[lang] ?? const {});
       hasErrors = hasErrors || audit.hasErrors;
 
       stderr.writeln('\nLanguage: $lang');

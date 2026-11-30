@@ -441,7 +441,7 @@ void main() {
       test('warns that a key leads to nested keys', overridePrint(() {
         printLog = [];
         Localization.instance.tr('nested');
-        expect(logged('Localization key [nested] leads to nested keys (super): use one of them, such as nested.super'),
+        expect(logged('Localization key [nested] leads to nested keys (super): use one of them, such as nested.super.duper.nested'),
             true);
       }));
 
@@ -456,6 +456,28 @@ void main() {
         printLog = [];
         Localization.instance.tr('test', gender: 'male');
         expect(logged('Localization key [test.male] not found: [test] is a text, remove the gender'), true);
+      }));
+
+      test('returns the key and warns when the value is not a text', overridePrint(() {
+        printLog = [];
+        expect(Localization.instance.tr('test_number'), 'test_number');
+        expect(Localization.instance.tr('test_bool'), 'test_bool');
+        expect(Localization.instance.tr('test_list'), 'test_list');
+        expect(logged('Localization key [test_number] is a number, not a text'), true);
+        expect(logged('Localization key [test_bool] is a boolean, not a text'), true);
+        expect(logged('Localization key [test_list] is a list, not a text'), true);
+      }));
+
+      test('suggests a nested key that leads to a text', overridePrint(() {
+        printLog = [];
+        Localization.instance.tr('test_menu');
+        expect(logged('such as test_menu.title'), true);
+        Localization.instance.tr('test_deep_menu');
+        expect(logged('such as test_deep_menu.group.label'), true);
+        printLog = [];
+        Localization.instance.tr('test_dotted_menu');
+        expect(logged('Localization key [test_dotted_menu] leads to nested keys (group.label): use one of them'), true);
+        expect(logged('such as'), false);
       }));
 
       test('warns that a key is missing', overridePrint(() {
