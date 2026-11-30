@@ -86,7 +86,6 @@ class EasyLocalization extends StatefulWidget {
   /// Class loader for localization files.
   /// You can create your own class by extending [AssetLoader].
   /// @Default value `const RootBundleAssetLoader()`
-  // ignore: prefer_typing_uninitialized_variables
   final AssetLoader assetLoader;
 
   /// Class loaders for localization files that belong to other packages.
@@ -239,8 +238,6 @@ class _EasyLocalizationProvider extends InheritedWidget {
   /// Get List of supported locales
   List<Locale> get supportedLocales => parent.supportedLocales;
 
-  // _EasyLocalizationDelegate get delegate => parent.delegate;
-
   _EasyLocalizationProvider(this.parent, this._localeState, {Key? key, required this.delegate})
       : currentLocale = _localeState.locale,
         _translationsLoaded = _localeState.translations != null,
@@ -253,8 +250,6 @@ class _EasyLocalizationProvider extends InheritedWidget {
 
   /// Get fallback locale
   Locale? get fallbackLocale => parent.fallbackLocale;
-
-  // Locale get startLocale => parent.startLocale;
 
   /// Change app locale
   Future<void> setLocale(Locale locale) async {
@@ -291,9 +286,6 @@ class _EasyLocalizationDelegate extends LocalizationsDelegate<Localization> {
   final EasyLocalizationController? localizationController;
   final bool useFallbackTranslationsForEmptyResources;
   final bool ignorePluralRules;
-
-  ///  * use only the lang code to generate i18n file path like en.json or ar.json
-  // final bool useOnlyLangCode;
 
   _EasyLocalizationDelegate({
     required this.useFallbackTranslationsForEmptyResources,
