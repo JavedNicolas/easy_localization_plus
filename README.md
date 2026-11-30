@@ -4,7 +4,7 @@ Easy and Fast internationalization for your Flutter Apps
 </h1>
 
 [![Pub Version](https://img.shields.io/pub/v/easy_localization_plus?style=flat-square&logo=dart)](https://pub.dev/packages/easy_localization_plus)
-![Code Climate issues](https://img.shields.io/github/issues/JavedNicolas/easy_localization_plus?style=flat-square)
+![GitHub issues](https://img.shields.io/github/issues/JavedNicolas/easy_localization_plus?style=flat-square)
 ![GitHub closed issues](https://img.shields.io/github/issues-closed/JavedNicolas/easy_localization_plus?style=flat-square)
 ![GitHub contributors](https://img.shields.io/github/contributors/JavedNicolas/easy_localization_plus?style=flat-square)
 ![GitHub repo size](https://img.shields.io/github/repo-size/JavedNicolas/easy_localization_plus?style=flat-square)
@@ -78,7 +78,7 @@ Class names, extensions and the saved locale are unchanged. A few behaviours cha
 ### ⚠️ Note on **iOS**
 
 For translation to work on **iOS** you need to add supported locales to 
-`ios/Runner/Info.plist` as described [here](https://flutter.dev/docs/development/accessibility-and-localization/internationalization#specifying-supportedlocales).
+`ios/Runner/Info.plist` as described [here](https://docs.flutter.dev/ui/internationalization#localizing-for-ios-updating-the-ios-app-bundle).
 
 Example:
 
@@ -143,7 +143,7 @@ class MyApp extends StatelessWidget {
 | saveLocale              | false    | `true`                    | Save locale in device storage.                                                                                                                                                |
 | useFallbackTranslations | false    | `false`                   | If a localization key is not found in the locale file, use the file of its base language (`en.json` for `en-US`), then the `fallbackLocale` file. Needs `fallbackLocale`. |
 | useFallbackTranslationsForEmptyResources | false    | `false`                   | Handle an empty translation as a missing one: use the `fallbackLocale` file when `useFallbackTranslations` is `true`, otherwise display the key. |
-| useOnlyLangCode         | false    | `false`                   | Trigger for using only language code for reading localization files.</br></br>Example:</br>`en.json //useOnlyLangCode: true`</br>`en-US.json //useOnlyLangCode: false`        |
+| useOnlyLangCode         | false    | `false`                   | Trigger for using only language code for reading localization files.<br><br>Example:<br>`en.json //useOnlyLangCode: true`<br>`en-US.json //useOnlyLangCode: false`        |
 | ignorePluralRules       | false    | `true`                    | If `true`, 0, 1 and 2 use the `zero`, `one` and `two` forms and any other number uses `other`, whatever the language. If `false`, the plural rules of the language apply, with `few` and `many`. |
 | errorWidget             | false    | Flutter `ErrorWidget`     | Builder `(FlutterError? error) => Widget` shown when the translation files cannot be loaded. |
 
@@ -168,11 +168,11 @@ void main() async{
 
 ### 🔥 Change or get locale
 
-Easy localization uses extension methods [BuildContext] for access to locale.
+Easy localization uses extension methods on `BuildContext` for access to locale.
 
 It's the easiest way change locale or get parameters 😉.
 
-ℹ️ No breaking changes, you can use old the static method `EasyLocalization.of(context)`
+ℹ️ No breaking changes, you can use the old static method `EasyLocalization.of(context)`
 
 Example:
 
@@ -186,22 +186,22 @@ print(context.locale.toString());
 
 Main function for translate your language keys
 
-You can use extension methods of [String] or [Text] widget, you can also use `tr()` as a static function.
+You can use extension methods of `String` or `Text` widget, you can also use `tr()` as a static function.
 
 ```dart
 Text(context.tr('title'))
 ```
 
-You can also use tr() without [Context] as a static function.
+You can also use tr() without `BuildContext` as a static function.
 
-This is not recommend in build methods, because the widget won't rebuild when the language changes.
+This is not recommended in build methods, because the widget won't rebuild when the language changes.
 
 ```dart
-Text('title').tr() //Text widget
+Text('title').tr(); //Text widget
 
 print('title'.tr()); //String
 
-var title = tr('title') //Static function
+var title = tr('title'); //Static function
 ```
 
 #### Arguments:
@@ -247,7 +247,7 @@ Text('gender').tr(gender: _gender ? "female" : "male"),
 You can translate with pluralization.
 To insert a number in the translated string, use `{}`. Number formatting supported, for more information read [NumberFormat](https://pub.dev/documentation/intl/latest/intl/NumberFormat-class.html) class documentation.
 
-You can use extension methods of [String] or [Text] widget, you can also use `plural()` as a static function.
+You can use extension methods of `String` or `Text` widget, you can also use `plural()` as a static function.
 
 #### Arguments:
 
@@ -295,23 +295,23 @@ Example:
 
 ```dart
 //Text widget with format
-Text('money').plural(1000000, format: NumberFormat.compact(locale: context.locale.toString())) // output: You have 1M dollars
+Text('money').plural(1000000, format: NumberFormat.compact(locale: context.locale.toString())); // output: You have 1M dollars
 
 //String
 print('day'.plural(21)); // output: 21 дней (21 день with ignorePluralRules: false, see below)
 
 //Static function
-var money = plural('money', 10.23) // output: You have 10.23 dollars
+var money = plural('money', 10.23); // output: You have 10.23 dollars
 
 //Text widget with plural BuildContext extension
-Text(context.plural('money', 10.23))
+Text(context.plural('money', 10.23));
 
 //Static function with arguments
-var money = plural('money_args', 10.23, args: ['John', '10.23'])  // output: John has 10.23 dollars
+var moneyArgs = plural('money_args', 10.23, args: ['John', '10.23']); // output: John has 10.23 dollars
 
 //Static function with named arguments
-var money = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane', 'money': '10.23'})  // output: Jane has 10.23 dollars
-var money = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane'}, name: 'money')  // output: Jane has 10.23 dollars
+var moneyNamedArgs = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane', 'money': '10.23'}); // output: Jane has 10.23 dollars
+var moneyName = plural('money_named_args', 10.23, namedArgs: {'name': 'Jane'}, name: 'money'); // output: Jane has 10.23 dollars
 ```
 
 ### ⚙️ Configuring Plural Rules with `ignorePluralRules`
@@ -475,10 +475,10 @@ Get device locale
 Example:
 
 ```dart
-print(context.deviceLocale.toString()) // OUTPUT: en_US
+print(context.deviceLocale.toString()); // OUTPUT: en_US
 ```
 
-### 🔥 Delete save locale `deleteSaveLocale()`
+### 🔥 Delete saved locale `deleteSaveLocale()`
 
 Clears a saved locale from device storage
 
@@ -495,7 +495,7 @@ ElevatedButton(
 
 ### 🔥 Get Easy localization widget properties
 
-At any time, you can take the main [properties](#-easy-localization-widget-properties) of the Easy localization widget using [BuildContext].
+At any time, you can take the main [properties](#-easy-localization-widget-properties) of the Easy localization widget using `BuildContext`.
 
 Are supported: supportedLocales, fallbackLocale, localizationDelegates.
 
@@ -509,7 +509,7 @@ print(context.fallbackLocale); // output: en_US
 
 ## 💻 Code generation
 
-Code generation supports only json files, for more information run in terminal `flutter pub run easy_localization_plus:generate -h`
+Code generation supports only json files, for more information run in terminal `dart run easy_localization_plus:generate -h`
 
 ### Command line arguments
 
@@ -522,15 +522,15 @@ Code generation supports only json files, for more information run in terminal `
 | --output-file                | -o    | codegen_loader.g.dart | Output file name                                                            |
 | --format                     | -f    | json                  | Support json or keys formats                                                |
 | --class-name                 | -c    | LocaleKeys            | Custom class name for generated keys class                                  |
-| --[no-]skip-unnecessary-keys | -u    | false                 | Ignores keys defining nested object except for pluarl(), gender() keywords. |
+| --[no-]skip-unnecessary-keys | -u    | false                 | Ignores keys defining nested object except for plural(), gender() keywords. |
 
 ### 🔌 Localization asset loader class
 
 Steps:
 
 1. Open your terminal in the folder's path containing your project
-2. Run in terminal `flutter pub run easy_localization_plus:generate -S assets/translations` (the default source folder is `resources/langs`)
-3. Change asset loader and past import.
+2. Run in terminal `dart run easy_localization_plus:generate -S assets/translations` (the default source folder is `resources/langs`)
+3. Change asset loader and paste the import.
 
   ```dart
   import 'generated/codegen_loader.g.dart';
@@ -584,8 +584,8 @@ If you have many localization keys and are confused, key generation will help yo
 
 Steps:
 1. Open your terminal in the folder's path containing your project 
-2. Run in terminal `flutter pub run easy_localization_plus:generate -S assets/translations -f keys -o locale_keys.g.dart`
-3. Past import.
+2. Run in terminal `dart run easy_localization_plus:generate -S assets/translations -f keys -o locale_keys.g.dart`
+3. Paste the import.
 
 ```dart
 import 'generated/locale_keys.g.dart';
@@ -605,7 +605,7 @@ Text(LocaleKeys.title).tr(); //Widget
 The audit command lists the keys used in your code that are missing from a translation file, or misused. It detects `tr('key')`, `context.tr('key')`, `'key'.tr()`, `plural('key', n)`, `context.plural('key', n)`, `'key'.plural(n)`, `tr('key', gender: ...)` and the members of the generated keys class (`LocaleKeys.key`). It does not detect `Text('key').tr()` and `Text('key').plural(n)` yet.
 
 ```
-flutter pub run easy_localization_plus:audit
+dart run easy_localization_plus:audit
 ```
 
 For each language, the audit lists the keys that are missing, and the keys that exist but are misused, with how to fix them:
@@ -642,13 +642,13 @@ If you are not using the default translations folder path (assets/translations) 
 
 ## 🖨️ Logger
 
-[Easy Localization] logger based on [Easy Logger]
+Easy Localization logger based on Easy Logger
 
 You can customize logger for you project. The classes of the snippets below (`LevelMessages`, `EasyLogPrinter`) come from [easy_logger](https://pub.dev/packages/easy_logger): add it to your dependencies and import `package:easy_logger/easy_logger.dart`.
 
 ### Show only lost keys message
 
-Lost translations keys logged like warning messages. Change [Easy Logger] level for display only errors and warnings.
+Lost translations keys logged like warning messages. Change Easy Logger level for display only errors and warnings.
 
 ```dart
 EasyLocalization.logger.enableLevels = [LevelMessages.error, LevelMessages.warning];
@@ -656,7 +656,7 @@ EasyLocalization.logger.enableLevels = [LevelMessages.error, LevelMessages.warni
 
 ### Logger off
 
-For disable logger, change Build Modes in [Easy Logger] to empty List;
+For disable logger, change Build Modes in Easy Logger to empty List;
 
 ```dart
 EasyLocalization.logger.enableBuildModes = [];
@@ -691,12 +691,12 @@ Read more about [Easy Logger](https://pub.dev/packages/easy_logger)
 'en_US'.toLocale(); // Locale('en', 'US')
 
 //with custom separator
-'en|US'.toLocale(separator: '|') // Locale('en', 'US')
+'en|US'.toLocale(separator: '|'); // Locale('en', 'US')
 ```
 ### Locale to String with separator
 
 ```dart
-Locale('en', 'US').toStringWithSeparator(separator: '|') // en|US
+Locale('en', 'US').toStringWithSeparator(separator: '|'); // en|US
 ```
 
 ## Screenshots
