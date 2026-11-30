@@ -12,7 +12,7 @@ First release of `easy_localization_plus`, a maintained fork of `easy_localizati
 - Links inside a linked message (`@:key`) are resolved, where they used to stay visible. Circular links are not resolved and log a warning.
 - A key going through a text (`title.foo`) returns the key, where it used to return the text of `title`.
 - A translation value starting with `:/` is read as a linked file.
-- `audit` exits with code 1 when keys are missing or misused, where it always exited with 0. Keys built with variables are only listed with `--show-warnings` (`-w`).
+- `audit` exits with code 1 when keys are missing or misused, or when a translation file cannot be read, where it always exited with 0. An unreadable file is reported and the other languages are still audited. Keys built with variables are only listed with `--show-warnings` (`-w`).
 - Dart 2.17 or later is required.
 
 #### Added

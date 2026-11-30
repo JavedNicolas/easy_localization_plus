@@ -181,4 +181,49 @@ Text(tr('greeting', gender: 'male'));
       expect(used['greeting'], {KeyUsage.gender});
     });
   });
+
+  group('audit of unreadable translation files', () {
+    late Directory root;
+    late Directory translationsDir;
+    late Directory srcDir;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('audit_unreadable');
+      translationsDir = Directory('${root.path}/translations')..createSync();
+      srcDir = Directory('${root.path}/src')..createSync();
+      File('${translationsDir.path}/en.json').writeAsStringSync('{"title": "Hello"}');
+      File('${translationsDir.path}/fr.json').writeAsStringSync('{"title": ');
+      File('${translationsDir.path}/de.json').writeAsStringSync('{"errors": ":/errors.json"}');
+      File('${srcDir.path}/page.dart').writeAsStringSync("Text('title'.tr());");
+    });
+
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('reads the other files and reports the unreadable ones', () async {
+      final errors = <String, String>{};
+      final keys = await KeyParser().parseKeysInTranslationsDir(translationsDir, errors: errors);
+
+      expect(keys.keys, ['en']);
+      expect(errors.keys, unorderedEquals(['fr', 'de']));
+    });
+
+    test('exits with code 1 after auditing every language', () async {
+      final result = await Process.run('dart', [
+        'run',
+        'easy_localization_plus:audit',
+        '-t',
+        translationsDir.path,
+        '-s',
+        srcDir.path,
+      ]);
+      final output = '${result.stdout}${result.stderr}';
+
+      expect(result.exitCode, 1, reason: output);
+      expect(output, contains('Cannot read the translation file'));
+      expect(output, contains('Language: fr'));
+      expect(output, contains('Language: de'));
+      expect(output, contains('Language: en'));
+      expect(output, contains('all good!'));
+    }, timeout: const Timeout(Duration(minutes: 2)));
+  });
 }

@@ -52,7 +52,12 @@ class KeyParser {
   /// into dot‑separated keys, and returns a map:
   ///   { 'en': {'home.title', 'home.subtitle', …}, 'fr': { … } }
   /// Also handles linked translation files (those containing ':/file.json' references)
-  Future<Map<String, Set<String>>> parseKeysInTranslationsDir(Directory translationsDir) async {
+  /// A file that cannot be read (invalid JSON, missing linked file...) is left
+  /// out of the result, and its error is added to [errors] under its language.
+  Future<Map<String, Set<String>>> parseKeysInTranslationsDir(
+    Directory translationsDir, {
+    Map<String, String>? errors,
+  }) async {
     final result = <String, Set<String>>{};
     const IOFileLoader fileLoader = IOFileLoader();
     const LinkedFileResolver linkedFileResolver = JsonLinkedFileResolver(fileLoader: fileLoader);
@@ -64,16 +69,20 @@ class KeyParser {
       final langCode = local.split('-').first;
       final hasCountryCode = local.split('-').length > 1;
       final countryCode = hasCountryCode ? local.split('-').last : null;
-      final jsonMap = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
+      try {
+        final jsonMap = json.decode(file.readAsStringSync()) as Map<String, dynamic>;
 
-      // Process linked files if present using the shared resolver
-      final resolvedJson = await linkedFileResolver.resolveLinkedFiles(
-        basePath: translationsDir.path,
-        languageCode: langCode,
-        baseJson: jsonMap,
-        countryCode: countryCode,
-      );
-      result[local] = _flatten(resolvedJson);
+        // Process linked files if present using the shared resolver
+        final resolvedJson = await linkedFileResolver.resolveLinkedFiles(
+          basePath: translationsDir.path,
+          languageCode: langCode,
+          baseJson: jsonMap,
+          countryCode: countryCode,
+        );
+        result[local] = _flatten(resolvedJson);
+      } catch (e) {
+        errors?[local] = '$e'.split('\n').first;
+      }
     }
     return result;
   }

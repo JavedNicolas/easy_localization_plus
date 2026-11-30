@@ -139,38 +139,38 @@ bool _isGeneratedKeyName(String name, Set<String> translationKeys) {
 }
 
 class AuditCommand {
-  Future<void> run({
+  /// Runs the audit and returns whether it found missing or misused keys, or
+  /// translation files it could not read.
+  Future<bool> run({
     required String transDir,
     required String srcDir,
     required bool showWarnings,
     String keysClassName = 'LocaleKeys',
   }) async {
-    try {
-      final translationDir = Directory(transDir);
-      final sourceDir = Directory(srcDir);
+    final translationDir = Directory(transDir);
+    final sourceDir = Directory(srcDir);
 
-      if (!translationDir.existsSync()) {
-        stderr.writeln('Error: Translation directory "$transDir" does not exist.');
-        return;
-      }
-
-      if (!sourceDir.existsSync()) {
-        stderr.writeln('Error: Source directory "$srcDir" does not exist.');
-        return;
-      }
-
-      final keyParser = KeyParser();
-      final allTranslations = await keyParser.parseKeysInTranslationsDir(translationDir);
-      final usedKeys = keyParser.parseKeysInSourceDir(sourceDir, keysClassName: keysClassName);
-
-      _report(allTranslations, usedKeys, showWarnings: showWarnings, keysClassName: keysClassName);
-    } catch (e) {
-      stderr.writeln('Error during audit: $e');
+    if (!translationDir.existsSync()) {
+      stderr.writeln('Error: Translation directory "$transDir" does not exist.');
+      return true;
     }
+
+    if (!sourceDir.existsSync()) {
+      stderr.writeln('Error: Source directory "$srcDir" does not exist.');
+      return true;
+    }
+
+    final keyParser = KeyParser();
+    final fileErrors = <String, String>{};
+    final allTranslations = await keyParser.parseKeysInTranslationsDir(translationDir, errors: fileErrors);
+    final usedKeys = keyParser.parseKeysInSourceDir(sourceDir, keysClassName: keysClassName);
+
+    return _report(allTranslations, fileErrors, usedKeys, showWarnings: showWarnings, keysClassName: keysClassName);
   }
 
-  void _report(
+  bool _report(
     Map<String, Set<String>> allTranslations,
+    Map<String, String> fileErrors,
     Map<String, Set<KeyUsage>> usedKeys, {
     required bool showWarnings,
     required String keysClassName,
@@ -178,6 +178,12 @@ class AuditCommand {
     stderr.writeln('=== Keys Audit ===');
 
     var hasErrors = false;
+    for (var lang in fileErrors.keys) {
+      hasErrors = true;
+      stderr.writeln('\nLanguage: $lang');
+      stderr.writeln('  ❌ Cannot read the translation file: ${fileErrors[lang]}');
+    }
+
     for (var lang in allTranslations.keys) {
       final audit = auditLanguage(allTranslations[lang]!, usedKeys, keysClassName: keysClassName);
       hasErrors = hasErrors || audit.hasErrors;
@@ -210,9 +216,7 @@ class AuditCommand {
       }
     }
 
-    if (hasErrors) {
-      stderr.writeln('\n');
-      exit(1);
-    }
+    if (hasErrors) stderr.writeln('\n');
+    return hasErrors;
   }
 }
